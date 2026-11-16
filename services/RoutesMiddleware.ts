@@ -1,7 +1,5 @@
 export class RoutesMiddleware {
-
-    feedRouter(routerData:any){
-        return routerData
-    }
-      
+  feedRouter(routerData: any) {
+    return routerData;
+  }
 }

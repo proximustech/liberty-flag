@@ -1,7 +1,5 @@
 export class BucketServiceFilterMiddleware {
-
-    setFilter(filterData:any){
-        return filterData
-    }
-
+  setFilter(filterData: any) {
+    return filterData;
+  }
 }

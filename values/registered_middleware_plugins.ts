@@ -1,12 +1,7 @@
-export let registeredPlugins:any = {
-    "RoutesMiddleware":[
-    ],
-    "BucketServiceCrudMiddleware":[
-    ],
-    "FlagServiceCrudMiddleware":[
-    ],
-    "BucketServiceFilterMiddleware":[
-    ],
-    "FlagServiceFilterMiddleware":[
-    ],    
-}
+export let registeredPlugins: any = {
+  RoutesMiddleware: [],
+  BucketServiceCrudMiddleware: [],
+  FlagServiceCrudMiddleware: [],
+  BucketServiceFilterMiddleware: [],
+  FlagServiceFilterMiddleware: [],
+};

@@ -179,7 +179,7 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
 
             if (flag.uuid === "") {
               logger.warn(
-                `API - get-flag-value - No flag for Context Key and name: ${contextKey} and ${name}`,
+                `API - get-flag-value - NO flag value found for (Context / Flag Name) combination: ${contextKey}/${name}`,
               );
 
               ctx.status = 400;
@@ -189,24 +189,28 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
               };
             } else {
               //flag was found
-              flag.contexts.forEach((context) => {
-                if (context.bucket_context_uuid === contextKey) {
+              flag.contexts.forEach((contextConfiguration) => {
+                if (contextConfiguration.bucket_context_uuid === contextKey) {
                   if (
-                    context.engine !== "boolean" &&
-                    context.engine !== "string"
+                    contextConfiguration.engine !== "boolean" &&
+                    contextConfiguration.engine !== "string" &&
+                    contextConfiguration.engine !== "numeric"
                   ) {
                     logger.warn(
-                      `API - get-flag-value - No flag for Context Key and name: ${contextKey} and ${name}`,
+                      `API - get-flag-value - Invalid flag engine for (Context / Flag Name) combination: ${contextKey}/${name}`,
                     );
 
                     ctx.status = 400;
                     ctx.body = {
                       status: "error",
-                      message: "No valid Context Key and Name",
+                      message:
+                        "Multivariable flag engine configured in the Liberty Flag Server. Multivariable engines are NOT allowed for this endpoint",
                     };
                   } else {
                     returnValue =
-                      FlagEngineService.getValueFromContext(context);
+                      FlagEngineService.getValueFromContext(
+                        contextConfiguration,
+                      );
                     ctx.body = {
                       status: "success",
                       value: returnValue,

@@ -1,23 +1,23 @@
 import { EngineBooleanDataObjectValidator } from "../../dataObjects/EngineBooleanDataObject";
 
-const validate = (status: any) =>
+const validate = (value: any) =>
   EngineBooleanDataObjectValidator.validateFunction(
-    { status },
+    { value },
     EngineBooleanDataObjectValidator.validateSchema,
   );
 
 describe("EngineBooleanDataObjectValidator", () => {
-  it.each(["true", "false"])("accepts %s", (status) => {
-    expect(validate(status)).toEqual({ isValid: true, messages: [] });
+  it.each(["true", "false"])("accepts %s", (value) => {
+    expect(validate(value)).toEqual({ isValid: true, messages: [] });
   });
 
-  it("requires a status", () => {
+  it("requires a value", () => {
     const result = validate("");
 
     expect(result.isValid).toBe(false);
     expect(result.messages).toContainEqual({
-      field: "status",
-      message: "The status is required.",
+      field: "value",
+      message: "The value is required.",
     });
   });
 
@@ -26,8 +26,8 @@ describe("EngineBooleanDataObjectValidator", () => {
 
     expect(result.isValid).toBe(false);
     expect(result.messages).toContainEqual({
-      field: "status",
-      message: "Status must be true or false",
+      field: "value",
+      message: "value must be true or false",
     });
   });
 });

@@ -213,7 +213,7 @@
             newFlagContext.bucket_context_uuid = contextUuid
 
             newFlagContext.engine="boolean"
-            newFlagContext.engine_parameters.boolean={status:false}
+            newFlagContext.engine_parameters.boolean={value:false}
 
             newFlagContext.engine_parameters.boolean_conditioned_true={conditions:[]}
             newFlagContext.engine_parameters.boolean_conditioned_false={conditions:[]}
@@ -332,7 +332,7 @@
         if (engine === "boolean") {
 
             let checked = ""
-            if(app.md.flag_form.flag.contexts[app.md.getFlagContextIndexByUuId(contextUuid)].engine_parameters.boolean.status){
+            if(app.md.flag_form.flag.contexts[app.md.getFlagContextIndexByUuId(contextUuid)].engine_parameters.boolean.value){
                 checked = "checked"
             }
             document.getElementById('engine_container_'+contextUuid).innerHTML = `
@@ -340,7 +340,7 @@
                 <label class="form-check-label" for="flexCheckChecked">
                     Boolean Status
                 </label>
-                <input class="form-check-input" type="checkbox" role="switch" style="font-size:large" ${checked} onchange="app.md.flag_form.flag.contexts[app.md.getFlagContextIndexByUuId('${contextUuid}')].engine_parameters.boolean={status:this.checked}" ${disabled}>
+                <input class="form-check-input" type="checkbox" role="switch" style="font-size:large" ${checked} onchange="app.md.flag_form.flag.contexts[app.md.getFlagContextIndexByUuId('${contextUuid}')].engine_parameters.boolean={value:this.checked}" ${disabled}>
             </div>
             `
         } else if (engine === "boolean_conditioned_true" ) {

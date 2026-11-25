@@ -24,7 +24,7 @@ const makeContext = (
   const context = new FlagContextDataObject();
   context.bucket_context_uuid = CONTEXT_UUID;
   context.engine = "boolean";
-  context.engine_parameters = { boolean: { status: "true" } };
+  context.engine_parameters = { boolean: { value: "true" } };
   return Object.assign(context, overrides);
 };
 
@@ -111,7 +111,7 @@ describe("FlagDataObject", () => {
       validate(
         makeFlag({
           contexts: [
-            makeContext({ engine_parameters: { boolean: { status: "yes" } } }),
+            makeContext({ engine_parameters: { boolean: { value: "yes" } } }),
           ],
         }),
       ).isValid,

@@ -13,6 +13,7 @@ jest.mock("../../../../factories/LoggerServiceFactory", () => ({
       error: jest.fn(),
       info: jest.fn(),
       debug: jest.fn(),
+      trace: jest.fn(),
     })),
   },
 }));
@@ -150,7 +151,7 @@ describe("api_v1_routes", () => {
     it("returns the flags configured for the context", async () => {
       flagService.getAllByContextUuid.mockResolvedValue([
         makeFlag([
-          makeContext(CONTEXT_KEY, "boolean", { boolean: { status: true } }),
+          makeContext(CONTEXT_KEY, "boolean", { boolean: { value: true } }),
           makeContext("other", "string", { string: { value: "ignored" } }),
         ]),
       ]);
@@ -171,7 +172,7 @@ describe("api_v1_routes", () => {
             name: "flag",
             configuration: {
               engine: "boolean",
-              parameters: { status: true },
+              parameters: { value: true },
             },
           },
         ],
@@ -287,7 +288,7 @@ describe("api_v1_routes", () => {
     it.each([
       ["string", { string: { value: "bank" } }, "bank"],
       ["numeric", { numeric: { value: "10" } }, "10"],
-      ["boolean", { boolean: { status: true } }, true],
+      ["boolean", { boolean: { value: true } }, true],
     ])("returns the %s engine value", async (engine, parameters, expected) => {
       flagService.getByNameAndContextKey.mockResolvedValue(
         makeFlag([makeContext(CONTEXT_KEY, engine, parameters)]),
@@ -332,7 +333,7 @@ describe("api_v1_routes", () => {
     it("returns 404 when the flag has no context for the key", async () => {
       flagService.getByNameAndContextKey.mockResolvedValue(
         makeFlag([
-          makeContext("other", "boolean", { boolean: { status: true } }),
+          makeContext("other", "boolean", { boolean: { value: true } }),
         ]),
       );
       const ctx = makeCtx({

@@ -28,7 +28,7 @@ async function createFlag(
   engine: string = "boolean",
   engineParameters: any = {
     boolean: {
-      status: Math.random() < 0.5,
+      value: Math.random() < 0.5,
     },
     boolean_conditioned_true: {
       conditions: [],
@@ -226,7 +226,7 @@ async function main() {
   await createFlag(flagService, bucket, "images.show-avatar-field");
   await createFlag(flagService, bucket, "app.theme", "string", {
     boolean: {
-      status: false,
+      value: false,
     },
     boolean_conditioned_true: {
       conditions: [],
@@ -253,7 +253,7 @@ async function main() {
   await createFlag(flagService, bucket, "outbound.calling");
   await createFlag(flagService, bucket, "outbound.campaign", "string", {
     boolean: {
-      status: false,
+      value: false,
     },
     boolean_conditioned_true: {
       conditions: [],
@@ -280,7 +280,7 @@ async function main() {
 
   await createFlag(flagService, bucket, "app.dashes-number", "numeric", {
     boolean: {
-      status: false,
+      value: false,
     },
     boolean_conditioned_true: {
       conditions: [],

@@ -7,7 +7,7 @@ export class FlagEngineService {
     } else if (contextConfiguration.engine === "numeric") {
       return contextConfiguration.engine_parameters.numeric.value;
     } else if (contextConfiguration.engine === "boolean") {
-      return contextConfiguration.engine_parameters.boolean.status;
+      return contextConfiguration.engine_parameters.boolean.value;
     }
   }
 }

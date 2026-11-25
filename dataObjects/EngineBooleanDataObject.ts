@@ -2,11 +2,11 @@ import { DataObjectValidateFunction } from "../../../services/dataObjectValidate
 
 export const EngineBooleanDataObjectValidator: any = {
   validateSchema: {
-    status: {
+    value: {
       regexp: "^true|false$",
-      message: "Status must be true or false",
+      message: "value must be true or false",
       required: true,
-      requiredMessage: "The status is required.",
+      requiredMessage: "The value is required.",
     },
   },
 

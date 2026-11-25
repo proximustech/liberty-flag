@@ -25,10 +25,10 @@ describe("FlagEngineService", () => {
     ).toBe("42");
   });
 
-  it("returns the boolean engine status", () => {
+  it("returns the boolean engine value", () => {
     expect(
       FlagEngineService.getValueFromContext(
-        makeContext("boolean", { boolean: { status: true } }),
+        makeContext("boolean", { boolean: { value: true } }),
       ),
     ).toBe(true);
   });

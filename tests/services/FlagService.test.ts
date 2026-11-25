@@ -57,7 +57,7 @@ const makeContext = (
   const context = new FlagContextDataObject();
   context.bucket_context_uuid = CONTEXT_ONE;
   context.engine = "boolean";
-  context.engine_parameters = { boolean: { status: "true" } };
+  context.engine_parameters = { boolean: { value: "true" } };
   return Object.assign(context, overrides);
 };
 
@@ -190,7 +190,7 @@ describe("FlagService", () => {
       const oldContextTwo = makeContext({
         bucket_context_uuid: CONTEXT_TWO,
         engine: "boolean",
-        engine_parameters: { boolean: { status: "false" } },
+        engine_parameters: { boolean: { value: "false" } },
       });
       const oldFlag = makeFlag({
         name: "old-flag",
@@ -208,7 +208,7 @@ describe("FlagService", () => {
       const submittedContextTwo = makeContext({
         bucket_context_uuid: CONTEXT_TWO,
         engine: "boolean",
-        engine_parameters: { boolean: { status: "true" } },
+        engine_parameters: { boolean: { value: "true" } },
       });
       const submittedContextThree = makeContext({
         bucket_context_uuid: "3".repeat(24),
@@ -287,7 +287,7 @@ describe("FlagService", () => {
         {
           flag_name: "valid-flag",
           engine: "boolean",
-          engine_parameters: { boolean: { status: "true" } },
+          engine_parameters: { boolean: { value: "true" } },
         },
       ]);
 
@@ -309,7 +309,7 @@ describe("FlagService", () => {
           {
             flag_name: "valid-flag",
             engine: "boolean",
-            engine_parameters: { boolean: { status: "true" } },
+            engine_parameters: { boolean: { value: "true" } },
           },
         ]),
       ).rejects.toThrow(ExceptionDataBaseUnExpectedResult);

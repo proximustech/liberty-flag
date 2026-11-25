@@ -18,11 +18,15 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
   let apiSecurityPrefix = "liberty_flag"; //Must be the same value of the Liberty Flag prefix in the _liberty_flag_routes.ts file.
 
   let logger = LoggerServiceFactory.create();
+  logger.level = "trace";
 
   router.post(
     apiPrefix + "/get-flags-config",
     koaBody(),
     async (ctx: Context) => {
+      logger.trace(
+        `API v1 request: POST /get-flags-config from ${ctx.ip} context=${ctx.headers["x-context-key"] || ""}`,
+      );
       let userPermissions: any = [["", "liberty_flag.flag", "read"]];
       const flagService = FlagServiceFactory.create(
         apiSecurityPrefix,
@@ -144,6 +148,9 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
     apiPrefix + "/get-flag-value",
     koaBody(),
     async (ctx: Context) => {
+      logger.trace(
+        `API v1 request: POST /get-flag-value from ${ctx.ip} context=${ctx.headers["x-context-key"] || ""}`,
+      );
       let userPermissions: any = [["", "liberty_flag.flag", "read"]];
       const flagService = FlagServiceFactory.create(
         apiSecurityPrefix,
@@ -283,6 +290,9 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
     apiPrefix + "/set-flags-config",
     koaBody(),
     async (ctx: Context) => {
+      logger.trace(
+        `API v1 request: POST /set-flags-config from ${ctx.ip} context=${ctx.headers["x-context-key"] || ""}`,
+      );
       let userPermissions: any = [
         ["", "liberty_flag.flag", "read"],
         ["", "liberty_flag.flag", "write"],
@@ -319,9 +329,7 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
                 );
               if (!contextConfigUpdated) {
                 logger.warn(
-                  "API - set-flags-config - " +
-                    flagsContextConfig.name +
-                    " - No match for flags and context storage",
+                  `API - set-flags-config - No match for flags and context storage. context= ${contextKey} `,
                 );
                 ctx.status = 400;
                 ctx.body = {

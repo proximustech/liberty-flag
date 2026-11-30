@@ -7,6 +7,11 @@ let statsByContext = {}
 </script>
 
 <div class="lp_bread_crumbs_container" id="lp_bread_crumbs_container"></div>
+<sl-alert variant="warning" open>
+    <sl-icon slot="icon" name="exclamation-triangle"></sl-icon>
+    <strong>Last 100 Data Pulse Samples Data</strong>
+</sl-alert>
+
 <% if (UserHasPermissionOnElement(userPermissions,[prefix+'.bucket'],['read'])) { %>
     <% matchedContextsUuids.forEach(matchedContext => { 
         let bucketName = matchedContext[0]

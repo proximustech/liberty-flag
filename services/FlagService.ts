@@ -100,7 +100,7 @@ export class FlagService implements IDisposable {
     // hasFullWriteAuthority: the user may change the flag's own fields (name, description,
     // tags). Granted by general flag/bucket write or specific-bucket/flag write.
     // It does NOT grant context visibility or editability — those are per-context only.
-    const hasFullWriteAuthority =
+    const hasWritePermission =
       this.userCanWrite ||
       //UserHasPermissionOnElement(this.userPermissions,[bucketPrefix],["write"]) ||
       //UserHasPermissionOnElement(this.userPermissions,[bucketPrefix+'.'+newFlag.bucket_uuid],["write"]) ||
@@ -110,9 +110,8 @@ export class FlagService implements IDisposable {
         ["write"],
       );
 
-    // Context writability is determined EXCLUSIVELY by per-context write rules.
-    // No flag-level or bucket-level grant ever makes a context writable.
-    const perContextWriteUuids: string[] = [];
+    // Select permission rules with write permission for contexts
+    const writePermittedContextUuids: string[] = [];
     for (const rule of this.userPermissions) {
       const match = rule[1].match(
         new RegExp(
@@ -120,31 +119,31 @@ export class FlagService implements IDisposable {
         ),
       );
       if (match && rule[2] === "write") {
-        perContextWriteUuids.push(match[1]);
+        writePermittedContextUuids.push(match[1]);
       }
     }
 
-    if (!hasFullWriteAuthority && perContextWriteUuids.length === 0) {
+    if (!hasWritePermission && writePermittedContextUuids.length === 0) {
       throw new ExceptionNotAuthorized(ExceptionNotAuthorized.notAuthorized);
     }
 
     // Fetch the current DB copy — always needed for the safe merge below
     const oldFlag = await this.flagModel.getByUuId(newFlag.uuid);
 
-    if (!hasFullWriteAuthority) {
+    // Rebuild contexts from DB, applying submitted engine/engine_parameters only for
+    // contexts the user has an explicit per-context write rule on.
+
+    if (!hasWritePermission) {
       // Non-full-authority users: restore all top-level flag fields from DB
       newFlag.name = oldFlag.name;
       newFlag.description = oldFlag.description;
       newFlag.tags = oldFlag.tags;
       newFlag.bucket_uuid = oldFlag.bucket_uuid;
-    }
 
-    // Rebuild contexts from DB, applying submitted engine/engine_parameters only for
-    // contexts the user has an explicit per-context write rule on.
-
-    if (!hasFullWriteAuthority) {
       newFlag.contexts = oldFlag.contexts.map((oldContext: any) => {
-        if (!perContextWriteUuids.includes(oldContext.bucket_context_uuid)) {
+        if (
+          !writePermittedContextUuids.includes(oldContext.bucket_context_uuid)
+        ) {
           return oldContext;
         }
 

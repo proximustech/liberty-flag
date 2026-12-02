@@ -61,31 +61,31 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
   ): { readableContextUuids: Set<string>; writableContextUuids: Set<string> } {
     const readable = new Set(
       allContexts
-        .filter((c: any) =>
+        .filter((context: any) =>
           UserHasPermissionOnElement(
             userPermissions,
             [
               prefix + ".bucket",
-              prefix + ".bucket." + bucketUuid + ".context." + c.uuid,
+              prefix + ".bucket." + bucketUuid + ".context." + context.uuid,
             ],
             ["read", "write"],
           ),
         )
-        .map((c: any) => c.uuid),
+        .map((context: any) => context.uuid),
     );
     const writable = new Set(
       allContexts
-        .filter((c: any) =>
+        .filter((context: any) =>
           UserHasPermissionOnElement(
             userPermissions,
             [
               prefix + ".bucket",
-              prefix + ".bucket." + bucketUuid + ".context." + c.uuid,
+              prefix + ".bucket." + bucketUuid + ".context." + context.uuid,
             ],
             ["write"],
           ),
         )
-        .map((c: any) => c.uuid),
+        .map((context: any) => context.uuid),
     );
     return { readableContextUuids: readable, writableContextUuids: writable };
   }
@@ -187,14 +187,24 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
           viewVars.userPermissions,
         );
         // Strip non-permitted contexts from bucket (for the context name map)
-        viewVars.bucket.contexts = viewVars.bucket.contexts.filter((ctx: any) =>
-          readableContextUuids.has(ctx.uuid),
-        );
+        //viewVars.bucket.contexts = viewVars.bucket.contexts.filter(
+        //  (bucketContext: any) => readableContextUuids.has(bucketContext.uuid),
+        //);
+
         // Strip non-permitted context entries from every flag row
-        viewVars.flags = viewVars.flags.map((flag: any) => {
-          flag.contexts = flag.contexts.filter((ctx: any) =>
-            readableContextUuids.has(ctx.bucket_context_uuid),
+        viewVars.flags = viewVars.flags.map((flag: FlagDataObject) => {
+          const hasWritePermissionOnFlag = UserHasPermissionOnElement(
+            viewVars.userPermissions,
+            [prefix + ".flag." + flag.uuid],
+            ["write"],
           );
+
+          if (!hasWritePermissionOnFlag) {
+            flag.contexts = flag.contexts.filter((bucketContext: any) =>
+              readableContextUuids.has(bucketContext.bucket_context_uuid),
+            );
+          }
+
           return flag;
         });
 
@@ -303,18 +313,10 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
             viewVars.userPermissions,
           );
 
-        // Only show contexts the user can at least read
-        viewVars.bucket.contexts = viewVars.bucket.contexts.filter(
-          (bCtx: any) => readableContextUuids.has(bCtx.uuid),
-        );
-        flag.contexts = flag.contexts.filter((bCtx: any) =>
-          readableContextUuids.has(bCtx.bucket_context_uuid),
-        );
-
-        // hasGeneralFlagWrite: controls whether the flag's own fields (name,
+        // hasWritePermissionOnFlag: controls whether the flag's own fields (name,
         // description, tags) are editable. Derived from the same hierarchy but
         // scoped to the flag resource — NOT used to gate context editability.
-        const hasGeneralFlagWrite =
+        const hasWritePermissionOnFlag =
           UserHasPermissionOnElement(
             viewVars.userPermissions,
             [prefix + ".flag"],
@@ -328,10 +330,21 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
             ["write"],
           );
 
+        if (!hasWritePermissionOnFlag) {
+          // Only show contexts the user can at least read
+          viewVars.bucket.contexts = viewVars.bucket.contexts.filter(
+            (bucketContext: any) =>
+              readableContextUuids.has(bucketContext.uuid),
+          );
+          flag.contexts = flag.contexts.filter((bucketContext: any) =>
+            readableContextUuids.has(bucketContext.bucket_context_uuid),
+          );
+        }
+
         // contextWriteUuids: the resolved list of context uuids the user may edit.
         // The template uses this as the sole source of truth for context editability.
-        viewVars.hasGeneralFlagWrite = hasGeneralFlagWrite;
-        viewVars.contextWriteUuids = Array.from(writableContextUuids);
+        viewVars.hasWritePermissionOnFlag = hasWritePermissionOnFlag;
+        viewVars.writableContextUuids = Array.from(writableContextUuids);
 
         viewVars.flagContextsUuids = [];
         flag.contexts.forEach((flagContext) => {

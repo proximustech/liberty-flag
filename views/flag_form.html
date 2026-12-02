@@ -10,21 +10,21 @@
     app.md.flag_form.userPermissions = JSON.parse(`<%- JSON.stringify(userPermissions) %>`)
     eval(`<%- userHasPermissionOnElement %>`)
 
-    // hasGeneralFlagWrite: controls whether the flag's own fields (name, description, tags)
+    // hasWritePermissionOnFlag: controls whether the flag's own fields (name, description, tags)
     // are editable and whether the Save button is shown. Does NOT grant context editability.
-    app.md.flag_form.hasGeneralFlagWrite = <%- JSON.stringify(hasGeneralFlagWrite) %>
+    app.md.flag_form.hasWritePermissionOnFlag = <%- JSON.stringify(hasWritePermissionOnFlag) %>
 
-    // contextWriteUuids: the explicit list of context uuids the user can write.
+    // writableContextUuids: the explicit list of context uuids the user can write.
     // This is the sole source of truth for context editability — flag-level permissions
     // never grant context write access.
-    app.md.flag_form.contextWriteUuids = <%- JSON.stringify(contextWriteUuids) %>
+    app.md.flag_form.writableContextUuids = <%- JSON.stringify(writableContextUuids) %>
 
     /**
      * Returns true only if the user has an explicit write permission on this specific context.
      * Flag-level or bucket-level write does NOT grant context editability.
      */
     app.md.flag_form.contextIsWritable = (contextUuid) => {
-        return app.md.flag_form.contextWriteUuids.includes(contextUuid)
+        return app.md.flag_form.writableContextUuids.includes(contextUuid)
     }
 
     app.md.flag_form.flagContext=JSON.parse(`<%- JSON.stringify(flagContext) %>`)
@@ -178,7 +178,7 @@
         }
 
         let disabled = "disabled='disabled'"
-        if (app.md.flag_form.contextIsWritable(bucketContext.uuid)) {
+        if (app.md.flag_form.hasWritePermissionOnFlag || app.md.flag_form.contextIsWritable(bucketContext.uuid)) {
             disabled=""
         }
 
@@ -324,7 +324,7 @@
     app.md.setEngineView=(engine,contextUuid)=>{
 
         let disabled = "disabled='disabled'"
-        if (app.md.flag_form.contextIsWritable(contextUuid)) {
+        if (app.md.flag_form.hasWritePermissionOnFlag || app.md.flag_form.contextIsWritable(contextUuid)) {
             disabled=""
         }
 
@@ -708,7 +708,7 @@
 
 <% } %>
 <sl-tab-group id="flag_form_tab_group">
-    <sl-tab slot="nav" panel="general" <% if(!hasGeneralFlagWrite) { %>disabled<% } %> >General</sl-tab>
+    <sl-tab slot="nav" panel="general" <% if(!hasWritePermissionOnFlag) { %>disabled<% } %> >General</sl-tab>
     <sl-tab slot="nav" panel="values">Context Values</sl-tab>
     <% if (editing && UserHasPermissionOnElement(userPermissions,[prefix+'.flag',prefix+'.flag.'+flag.uuid],['write']) ) { %>
         <sl-tab slot="nav" panel="operations">Operations</sl-tab>
@@ -778,7 +778,7 @@
         // Show Save if the user can change something:
         // - general flag write (can edit flag fields: name, description, tags), OR
         // - write permission on at least one context.
-        const userCanSaveFlag = hasGeneralFlagWrite || contextWriteUuids.length > 0
+        const userCanSaveFlag = hasWritePermissionOnFlag || writableContextUuids.length > 0
     %>
     <% if (userCanSaveFlag) { %>
         <button type="button" class="btn btn-primary" style="background-color: var(--main-contrast-color);" onclick="app.md.submitFlag(this)">Save</button>
@@ -794,7 +794,7 @@
             document.getElementById('flag_form_tab_group').show('values')
             document.getElementById(`bucket_context_value_config_${app.md.flag_form.bucket_context_uuid}`).show()
         } else {
-            if(app.md.flag_form.hasGeneralFlagWrite){
+            if(app.md.flag_form.hasWritePermissionOnFlag){
                 document.getElementById('flag_form_tab_group').show('general')
 
             }else{

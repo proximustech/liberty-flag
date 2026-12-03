@@ -380,7 +380,7 @@ export class FlagService implements IDisposable {
 
     if (
       this.userCanRead ||
-      "uuid" in filter ||
+      "uuid" in filter || // For a specific flag
       hasBucketAccess ||
       hasAnySpecificAccess
     ) {

@@ -143,6 +143,18 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
       let listPageNumber: number =
         parseInt(ctx.request.query.list_page_number as string) || 1;
 
+      viewVars.bucket = await bucketService.getByUuId(bucketUuid);
+
+      // Resolve which contexts each user may see.
+      // The list view has no single flagUuid — use "" so only bucket/general grants apply.
+      // Per-flag grants (liberty_flag.flag.<uuid>) are not evaluated here because the
+      // list may contain many flags; the flag_form route handles per-flag grants.
+      const { readableContextUuids } = resolveContextAccess(
+        viewVars.bucket.contexts,
+        bucketUuid,
+        viewVars.userPermissions,
+      );
+
       if (Object.keys(filter).length > 0) {
         if (searchValue !== "") {
           filter["name"] = searchValue;
@@ -150,7 +162,30 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
 
         let outputFormat: any = ctx.request.query.output_format || "html";
         if (outputFormat == "json") {
-          ctx.body = JSON.stringify(await flagService.getAll(filter, 1000, 0));
+          let jsonFlags = await flagService.getAll(filter, 1000, 0);
+          jsonFlags = jsonFlags.map((flag: FlagDataObject) => {
+            const hasWritePermissionOnFlag = UserHasPermissionOnElement(
+              viewVars.userPermissions,
+              [prefix + ".flag", prefix + ".flag." + flag.uuid],
+              ["write"],
+            );
+
+            if (!hasWritePermissionOnFlag) {
+              flag.contexts = flag.contexts.filter((bucketContext: any) =>
+                readableContextUuids.has(bucketContext.bucket_context_uuid),
+              );
+            }
+
+            return flag;
+          });
+          jsonFlags = jsonFlags.filter((flag: any) =>
+            UserHasPermissionOnElement(
+              viewVars.userPermissions,
+              [prefix + ".flag", prefix + ".flag." + flag.uuid],
+              ["read", "write"],
+            ),
+          );
+          ctx.body = JSON.stringify(jsonFlags);
           return;
         }
 
@@ -175,17 +210,7 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
         } catch (e) {
           viewVars.tagUuidMap = new Map();
         }
-        viewVars.bucket = await bucketService.getByUuId(bucketUuid);
 
-        // Resolve which contexts each user may see.
-        // The list view has no single flagUuid — use "" so only bucket/general grants apply.
-        // Per-flag grants (liberty_flag.flag.<uuid>) are not evaluated here because the
-        // list may contain many flags; the flag_form route handles per-flag grants.
-        const { readableContextUuids } = resolveContextAccess(
-          viewVars.bucket.contexts,
-          bucketUuid,
-          viewVars.userPermissions,
-        );
         // Strip non-permitted contexts from bucket (for the context name map)
         //viewVars.bucket.contexts = viewVars.bucket.contexts.filter(
         //  (bucketContext: any) => readableContextUuids.has(bucketContext.uuid),

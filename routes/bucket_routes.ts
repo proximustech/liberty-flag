@@ -49,12 +49,12 @@ function filterPermittedContexts(
     ["liberty_flag.bucket"],
     ["read", "write"],
   );
-  const hasSpecificBucketReadAccess = UserHasPermissionOnElement(
+  const hasSpecificBucketWriteAccess = UserHasPermissionOnElement(
     userPermissions,
     [`liberty_flag.bucket.${bucketUuid}`],
-    ["read", "write"],
+    ["write"],
   );
-  if (hasGeneralBucketReadAccess || hasSpecificBucketReadAccess)
+  if (hasGeneralBucketReadAccess || hasSpecificBucketWriteAccess)
     return contexts;
   return contexts.filter((ctx) =>
     UserHasPermissionOnElement(

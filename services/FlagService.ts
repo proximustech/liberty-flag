@@ -97,7 +97,7 @@ export class FlagService implements IDisposable {
       ".bucket.",
     );
 
-    // hasFullWriteAuthority: the user may change the flag's own fields (name, description,
+    // hasWritePermission: the user may change the flag's own fields (name, description,
     // tags). Granted by general flag/bucket write or specific-bucket/flag write.
     // It does NOT grant context visibility or editability — those are per-context only.
     const hasWritePermission =
@@ -108,6 +108,16 @@ export class FlagService implements IDisposable {
         this.userPermissions,
         [this.serviceSecurityElement + "." + newFlag.uuid],
         ["write"],
+      );
+
+    const hasReadPermission =
+      this.userCanRead ||
+      //UserHasPermissionOnElement(this.userPermissions,[bucketPrefix],["write"]) ||
+      //UserHasPermissionOnElement(this.userPermissions,[bucketPrefix+'.'+newFlag.bucket_uuid],["write"]) ||
+      UserHasPermissionOnElement(
+        this.userPermissions,
+        [this.serviceSecurityElement + "." + newFlag.uuid],
+        ["read"],
       );
 
     // Select permission rules with write permission for contexts
@@ -123,7 +133,10 @@ export class FlagService implements IDisposable {
       }
     }
 
-    if (!hasWritePermission && writePermittedContextUuids.length === 0) {
+    if (
+      (!hasWritePermission && writePermittedContextUuids.length === 0) ||
+      (!hasReadPermission && !hasWritePermission)
+    ) {
       throw new ExceptionNotAuthorized(ExceptionNotAuthorized.notAuthorized);
     }
 

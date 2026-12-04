@@ -341,19 +341,22 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
         // hasWritePermissionOnFlag: controls whether the flag's own fields (name,
         // description, tags) are editable. Derived from the same hierarchy but
         // scoped to the flag resource — NOT used to gate context editability.
-        const hasWritePermissionOnFlag =
-          UserHasPermissionOnElement(
-            viewVars.userPermissions,
-            [prefix + ".flag"],
-            ["write"],
-          ) ||
-          //UserHasPermissionOnElement(viewVars.userPermissions,[prefix+'.bucket'],['write']) ||
-          //UserHasPermissionOnElement(viewVars.userPermissions,[prefix+'.bucket.'+flag.bucket_uuid],['write']) ||
-          UserHasPermissionOnElement(
-            viewVars.userPermissions,
-            [prefix + ".flag." + flag.uuid],
-            ["write"],
-          );
+        const hasWritePermissionOnFlag = UserHasPermissionOnElement(
+          viewVars.userPermissions,
+          [prefix + ".flag", prefix + ".flag." + flag.uuid],
+          ["write"],
+        );
+        //UserHasPermissionOnElement(viewVars.userPermissions,[prefix+'.bucket'],['write']) ||
+        //UserHasPermissionOnElement(viewVars.userPermissions,[prefix+'.bucket.'+flag.bucket_uuid],['write']) ||
+        const hasReadPermissionOnFlag = UserHasPermissionOnElement(
+          viewVars.userPermissions,
+          [prefix + ".flag", prefix + ".flag." + flag.uuid],
+          ["read"],
+        );
+
+        if (!hasWritePermissionOnFlag && !hasReadPermissionOnFlag) {
+          throw new ExceptionNotAuthorized("Operation NOT Allowed");
+        }
 
         if (!hasWritePermissionOnFlag) {
           // Only show contexts the user can at least read

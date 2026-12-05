@@ -423,6 +423,11 @@ module.exports = function (router: Router, appViewVars: any, prefix: string) {
         parseInt(ctx.request.query.context_index as string) || 0;
 
       let bucket = await bucketService.getByUuId(bucketUuid);
+      bucket.contexts = filterPermittedContexts(
+        bucket.contexts,
+        viewVars.userPermissions,
+        bucket.uuid,
+      );
       let context =
         bucket.contexts[contextIndex] || new BucketContextDataObject();
 

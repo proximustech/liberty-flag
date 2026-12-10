@@ -1,0 +1,55 @@
+# Run with: docker compose up
+#
+# Values can be overridden from the shell or a .env file next to this file
+
+services:
+  app:
+    image: liberty-flag:latest
+    ports:
+      - "8000:8000"
+    environment:
+      ### Required by Liberty Platform:
+      #
+      # Secret used by koa-session to sign cookies (change in production).
+      APP_KEYS: ${APP_KEYS:-dev-only-change-me}
+      # Both the users_control bootstrap and the Casbin authorizer talk to the
+      # same MongoDB instance. Host "mongo" is the service name below.
+      AUTHENTICATOR_USER_PASSWORD_PLUGIN_MONGO_URI: mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-admin}@mongo:27017/?authSource=admin
+      CASBIN_MONGO_URI: mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-admin}@mongo:27017/?authSource=admin
+      # Optional OIDC login; unset means local authentication only.
+      # OIDC_ISSUER: https://example.com
+      # OIDC_AUTHORIZATION_URL: https://example.com/oauth2/authorize
+      # OIDC_TOKEN_URL: https://example.com/oauth2/token
+      # OIDC_USER_INFO_URL: https://example.com/oauth2/userinfo
+      # OIDC_CLIENT_ID: liberty-platform
+      # OIDC_CLIENT_SECRET: ...
+      # OIDC_CALLBACK_URL: http://localhost:8000/auth/oidc/callback
+      ### Specific for Liberty Flag
+      #
+      LIBERTY_FLAG_PLUGIN_MONGO_URI: mongodb://${MONGO_ROOT_USERNAME:-admin}:${MONGO_ROOT_PASSWORD:-admin}@mongo:27017/?authSource=admin
+      LIBERTY_FLAG_READ_ACCESS_TOKEN: ${LIBERTY_FLAG_READ_ACCESS_TOKEN:-dev-only-change-me}
+      LIBERTY_FLAG_WRITE_ACCESS_TOKEN: ${LIBERTY_FLAG_WRITE_ACCESS_TOKEN:-dev-only-change-me}
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-admin}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mongosh --quiet --eval 'db.adminCommand("ping").ok' mongodb://$${MONGO_INITDB_ROOT_USERNAME}:$${MONGO_INITDB_ROOT_PASSWORD}@localhost:27017/admin
+      interval: 60s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  mongo_data:

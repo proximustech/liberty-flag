@@ -78,3 +78,20 @@ Liberty Flag is built for scale and reliability, structured around three core co
 Liberty Flag runs inside the **Liberty Platform**. Ensure you have the Liberty Platform installed and running in your environment.
 
 - [Liberty Platform Repository](https://github.com/proximustech/liberty-platform)
+
+OR
+
+use docker-compose to run it in development mode
+
+OR just
+
+docker run \
+--name liberty-flag \
+-p 8000:8000 \
+-e 'APP_KEYS="some-long-random-string-for-cookies-management"' \
+-e 'AUTHENTICATOR_USER_PASSWORD_PLUGIN_MONGO_URI=mongodb://admin:admin@127.0.0.1:27017/' \
+-e 'CASBIN_MONGO_URI=mongodb://admin:admin@127.0.0.1:27017/' \
+-e 'LIBERTY_FLAG_PLUGIN_MONGO_URI=mongodb://admin:admin@127.0.0.1:27017/' \
+-e 'LIBERTY_FLAG_READ_ACCESS_TOKEN=some-long-random-string' \
+-e 'LIBERTY_FLAG_WRITE_ACCESS_TOKEN=some-long-random-string' \
+--rm --network=host liberty-flag
